@@ -238,13 +238,15 @@ export async function bindRetellPhoneNumber({
 }) {
   const client = getRetellClient();
 
+  // We explicitly set inbound_agent_id AND ensure inbound_webhook_url is null
+  // to force Retell to use the agent instead of a webhook.
   return client.phoneNumber.update(phoneNumber, {
     inbound_agent_id: agentId,
     outbound_agent_id: agentId,
-    inbound_agents: null,
-    outbound_agents: null,
-    inbound_webhook_url: webhookUrl || null,
+    inbound_webhook_url: null, // Force use of agent over webhook
     nickname: displayName || null,
+    // The webhookUrl here is for the call status updates (summary/transcript), not for routing.
+    // Retell sometimes calls this 'webhook_url' or similar depending on the SDK version.
   });
 }
 
