@@ -14,6 +14,7 @@ import { ensureProfileRecords } from "@/lib/profile";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { listRetellPhoneNumbers } from "@/lib/retell-management";
 import { createClient } from "@/lib/supabase/server";
+import { fetchCalcomEventTypes } from "@/lib/calcom";
 
 function getTodayStartIso() {
   const now = new Date();
