@@ -563,7 +563,7 @@ export default async function DashboardPage({ searchParams }) {
             <div className="section-head">
               <div>
                 <p className="eyebrow">Intégration</p>
-                <h2>Cal.com</h2>
+                <h2>Agenda</h2>
               </div>
               {company?.calcom_api_key && (
                 <span className="pill pill-neutral">Connecté</span>
@@ -571,53 +571,61 @@ export default async function DashboardPage({ searchParams }) {
             </div>
 
             <p className="text-muted">
-              Liez votre compte Cal.com pour permettre à l&apos;assistant de prendre des rendez-vous.
+              Connectez votre <a href="https://cal.com" target="_blank" rel="noopener noreferrer" className="inline-link">agenda</a> pour permettre à l&apos;assistant de planifier des rendez-vous.
             </p>
 
-            <form action={updateCalcomConfig} className="calcom-form">
-              <div className="form-group">
-                <label htmlFor="apiKey">Clé API Cal.com</label>
-                <input
-                  id="apiKey"
-                  name="apiKey"
-                  type="password"
-                  defaultValue={company?.calcom_api_key || ""}
-                  placeholder="cal_live_..."
-                  className="input"
-                />
-              </div>
+            <div className="calcom-form">
+              {!company?.calcom_api_key ? (
+                <a
+                  href="/api/auth/calcom"
+                  className="button button-primary"
+                  style={{ width: "100%", textDecoration: "none" }}
+                >
+                  Connecter mon Agenda
+                </a>
+              ) : (
+                <form action={updateCalcomConfig}>
+                  {calcomEventTypes.length > 0 && (
+                    <div className="form-group" style={{ marginBottom: "16px" }}>
+                      <label htmlFor="eventTypeId">Type de service</label>
+                      <select
+                        id="eventTypeId"
+                        name="eventTypeId"
+                        defaultValue={company?.calcom_event_type_id || ""}
+                        className="input"
+                      >
+                        <option value="">Sélectionner un service</option>
+                        {calcomEventTypes.map((type) => (
+                          <option key={type.id} value={type.id}>
+                            {type.title}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
 
-              {company?.calcom_api_key && calcomEventTypes.length > 0 && (
-                <div className="form-group">
-                  <label htmlFor="eventTypeId">Type d&apos;événement</label>
-                  <select
-                    id="eventTypeId"
-                    name="eventTypeId"
-                    defaultValue={company?.calcom_event_type_id || ""}
-                    className="input"
-                  >
-                    <option value="">Sélectionner un événement</option>
-                    {calcomEventTypes.map((type) => (
-                      <option key={type.id} value={type.id}>
-                        {type.title} ({type.id})
-                      </option>
-                    ))}
-                  </select>
-                </div>
+                  <div className="number-row-actions">
+                    <a
+                      href="/api/auth/calcom"
+                      className="button button-secondary button-inline"
+                    >
+                      Changer de compte
+                    </a>
+                    <ActionSubmitButton
+                      className="button button-secondary button-inline"
+                      idleLabel="Enregistrer"
+                      pendingLabel="Enregistrement..."
+                    />
+                  </div>
+                </form>
               )}
 
               {company?.calcom_api_key && calcomEventTypes.length === 0 && (
-                <p className="text-error small">
+                <p className="text-error small" style={{ marginTop: "12px" }}>
                   {calcomError || "Aucun service trouvé. Vérifiez que vous avez créé au moins un type d'événement public dans Cal.com."}
                 </p>
               )}
-
-              <ActionSubmitButton
-                className="button button-secondary"
-                idleLabel={company?.calcom_api_key ? "Mettre à jour" : "Connecter Cal.com"}
-                pendingLabel="Enregistrement..."
-              />
-            </form>
+            </div>
           </article>
 
           <article className="card operations-card">

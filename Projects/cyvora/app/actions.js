@@ -452,12 +452,18 @@ export async function updateCalcomConfig(formData) {
     redirect("/dashboard?setupError=missing_company");
   }
 
+  const updateData = {
+    calcom_event_type_id: eventTypeId || null,
+  };
+
+  // Only update API key if provided (manual entry)
+  if (apiKey) {
+    updateData.calcom_api_key = apiKey;
+  }
+
   const { error } = await admin
     .from("companies")
-    .update({
-      calcom_api_key: apiKey || null,
-      calcom_event_type_id: eventTypeId || null,
-    })
+    .update(updateData)
     .eq("id", profile.company_id);
 
   if (error) {
@@ -466,7 +472,7 @@ export async function updateCalcomConfig(formData) {
 
   const { data: company } = await admin
     .from("companies")
-    .select("name, retell_agent_id, retell_llm_id, retell_base_general_prompt")
+    .select("name, retell_agent_id, retell_llm_id, retell_base_general_prompt, calcom_api_key, calcom_event_type_id")
     .eq("id", profile.company_id)
     .single();
 
@@ -477,8 +483,8 @@ export async function updateCalcomConfig(formData) {
         existingAgentId: company.retell_agent_id,
         existingLlmId: company.retell_llm_id,
         existingBasePrompt: company.retell_base_general_prompt,
-        calcomApiKey: apiKey,
-        calcomEventTypeId: eventTypeId,
+        calcomApiKey: company.calcom_api_key,
+        calcomEventTypeId: company.calcom_event_type_id,
       });
     } catch (error) {
       console.error("Failed to update Retell agent with Cal.com config:", error);
