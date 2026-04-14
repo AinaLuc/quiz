@@ -577,37 +577,25 @@ export default async function DashboardPage({ searchParams }) {
 
             <div className="calcom-form">
               {!company?.calcom_api_key ? (
-                <>
-                  <a
-                    href="/api/auth/calcom"
-                    className="button button-primary"
-                    style={{ width: "100%", textDecoration: "none" }}
-                  >
-                    🚀 Connecter Cal.com (Auto)
-                  </a>
-                  <div className="auth-divider" style={{ margin: "16px 0" }}>
-                    <span>OU</span>
-                  </div>
-                  <form action={updateCalcomConfig}>
-                    <div className="form-group">
-                      <label htmlFor="apiKey" className="small">Entrer une clé API manuelle</label>
-                      <input
-                        id="apiKey"
-                        name="apiKey"
-                        type="password"
-                        placeholder="cal_live_..."
-                        className="input"
-                        style={{ minHeight: "42px" }}
-                      />
-                    </div>
-                    <ActionSubmitButton
-                      className="button button-secondary"
-                      style={{ width: "100%", marginTop: "12px", minHeight: "42px" }}
-                      idleLabel="Utiliser cette clé"
-                      pendingLabel="Vérification..."
+                <form action={updateCalcomConfig}>
+                  <div className="form-group">
+                    <label htmlFor="apiKey" className="small">Clé API Agenda</label>
+                    <input
+                      id="apiKey"
+                      name="apiKey"
+                      type="password"
+                      placeholder="cal_live_..."
+                      className="input"
+                      style={{ minHeight: "42px" }}
                     />
-                  </form>
-                </>
+                  </div>
+                  <ActionSubmitButton
+                    className="button button-primary"
+                    style={{ width: "100%", marginTop: "12px", minHeight: "42px" }}
+                    idleLabel="Connecter l'agenda"
+                    pendingLabel="Vérification..."
+                  />
+                </form>
               ) : (
                 <form action={updateCalcomConfig}>
                   {calcomEventTypes.length > 0 && (
