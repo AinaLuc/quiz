@@ -225,6 +225,8 @@ export async function assignRetellNumber(formData) {
 
   let retellAgent;
 
+  const webhookUrl = `${origin}/api/retell/inbound`;
+
   try {
     retellAgent = await ensureCompanyRetellAgent({
       companyName: companyDisplayName,
@@ -233,6 +235,7 @@ export async function assignRetellNumber(formData) {
       existingBasePrompt: companyBasePrompt,
       calcomApiKey: company?.calcom_api_key,
       calcomEventTypeId: company?.calcom_event_type_id,
+      webhookUrl,
     });
   } catch (error) {
     redirect(`/dashboard?setupError=${encodeURIComponent(error.message)}`);
@@ -477,19 +480,25 @@ export async function updateCalcomConfig(formData) {
     .single();
 
   if (company?.retell_agent_id) {
+    const headerStore = await headers();
+    const origin = getOrigin(headerStore);
+    const webhookUrl = `${origin}/api/retell/inbound`;
+
     try {
       await ensureCompanyRetellAgent({
         companyName: company.name,
         existingAgentId: company.retell_agent_id,
         existingLlmId: company.retell_llm_id,
         existingBasePrompt: company.retell_base_general_prompt,
-        calcomApiKey: company.calcom_api_key,
-        calcomEventTypeId: company.calcom_event_type_id,
+        calcomApiKey: apiKey,
+        calcomEventTypeId: eventTypeId,
+        webhookUrl,
       });
     } catch (error) {
       console.error("Failed to update Retell agent with Cal.com config:", error);
     }
   }
+
 
   revalidatePath("/dashboard");
   redirect("/dashboard?setup=calcom_updated");
