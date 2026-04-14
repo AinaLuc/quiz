@@ -495,6 +495,58 @@ export async function updateCalcomConfig(formData) {
   redirect("/dashboard?setup=calcom_updated");
 }
 
+export async function disconnectCalcom() {
+  const supabase = await createClient();
+  const admin = createAdminClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    redirect("/signin");
+  }
+
+  const { data: profile } = await admin
+    .from("profiles")
+    .select("company_id")
+    .eq("id", user.id)
+    .single();
+
+  if (!profile?.company_id) {
+    redirect("/dashboard?setupError=missing_company");
+  }
+
+  // Clear Cal.com config
+  await admin
+    .from("companies")
+    .update({
+      calcom_api_key: null,
+      calcom_event_type_id: null,
+    })
+    .eq("id", profile.company_id);
+
+  // Update Retell agent to remove tools
+  const { data: company } = await admin
+    .from("companies")
+    .select("name, retell_agent_id, retell_llm_id, retell_base_general_prompt")
+    .eq("id", profile.company_id)
+    .single();
+
+  if (company?.retell_agent_id) {
+    await ensureCompanyRetellAgent({
+      companyName: company.name,
+      existingAgentId: company.retell_agent_id,
+      existingLlmId: company.retell_llm_id,
+      existingBasePrompt: company.retell_base_general_prompt,
+      calcomApiKey: null,
+      calcomEventTypeId: null,
+    }).catch(console.error);
+  }
+
+  revalidatePath("/dashboard");
+  redirect("/dashboard?setup=calcom_disconnected");
+}
+
 export async function fetchCalcomEventTypesAction(formData) {
   const apiKey = formData.get("apiKey")?.toString();
 

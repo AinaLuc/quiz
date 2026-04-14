@@ -576,18 +576,42 @@ export default async function DashboardPage({ searchParams }) {
 
             <div className="calcom-form">
               {!company?.calcom_api_key ? (
-                <a
-                  href="/api/auth/calcom"
-                  className="button button-primary"
-                  style={{ width: "100%", textDecoration: "none" }}
-                >
-                  Connecter mon Agenda
-                </a>
+                <>
+                  <a
+                    href="/api/auth/calcom"
+                    className="button button-primary"
+                    style={{ width: "100%", textDecoration: "none" }}
+                  >
+                    🚀 Connecter Cal.com (Auto)
+                  </a>
+                  <div className="auth-divider" style={{ margin: "16px 0" }}>
+                    <span>OU</span>
+                  </div>
+                  <form action={updateCalcomConfig}>
+                    <div className="form-group">
+                      <label htmlFor="apiKey" className="small">Entrer une clé API manuelle</label>
+                      <input
+                        id="apiKey"
+                        name="apiKey"
+                        type="password"
+                        placeholder="cal_live_..."
+                        className="input"
+                        style={{ minHeight: "42px" }}
+                      />
+                    </div>
+                    <ActionSubmitButton
+                      className="button button-secondary"
+                      style={{ width: "100%", marginTop: "12px", minHeight: "42px" }}
+                      idleLabel="Utiliser cette clé"
+                      pendingLabel="Vérification..."
+                    />
+                  </form>
+                </>
               ) : (
                 <form action={updateCalcomConfig}>
                   {calcomEventTypes.length > 0 && (
                     <div className="form-group" style={{ marginBottom: "16px" }}>
-                      <label htmlFor="eventTypeId">Type de service</label>
+                      <label htmlFor="eventTypeId">Service sélectionné</label>
                       <select
                         id="eventTypeId"
                         name="eventTypeId"
@@ -604,18 +628,18 @@ export default async function DashboardPage({ searchParams }) {
                     </div>
                   )}
 
-                  <div className="number-row-actions">
-                    <a
-                      href="/api/auth/calcom"
-                      className="button button-secondary button-inline"
-                    >
-                      Changer de compte
-                    </a>
+                  <div className="number-row-actions" style={{ justifyContent: "space-between", gap: "10px", marginTop: "16px" }}>
                     <ActionSubmitButton
-                      className="button button-secondary button-inline"
-                      idleLabel="Enregistrer"
+                      className="button button-primary button-inline"
+                      idleLabel="Enregistrer le service"
                       pendingLabel="Enregistrement..."
                     />
+                    <button
+                      formAction={disconnectCalcom}
+                      className="button button-secondary button-inline"
+                    >
+                      Déconnecter
+                    </button>
                   </div>
                 </form>
               )}
