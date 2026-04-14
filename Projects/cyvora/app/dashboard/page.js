@@ -163,10 +163,12 @@ export default async function DashboardPage({ searchParams }) {
     : { data: null };
 
   let calcomEventTypes = [];
+  let calcomError = null;
   if (company?.calcom_api_key) {
     try {
       calcomEventTypes = await fetchCalcomEventTypes(company.calcom_api_key);
     } catch (error) {
+      calcomError = error.message;
       console.error("Failed to fetch Cal.com event types:", error);
     }
   }
@@ -605,7 +607,7 @@ export default async function DashboardPage({ searchParams }) {
 
               {company?.calcom_api_key && calcomEventTypes.length === 0 && (
                 <p className="text-error small">
-                  Aucun type d&apos;événement trouvé ou erreur de connexion.
+                  {calcomError || "Aucun service trouvé. Vérifiez que vous avez créé au moins un type d'événement public dans Cal.com."}
                 </p>
               )}
 
