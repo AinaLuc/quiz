@@ -4,6 +4,7 @@ import { SiteHeader } from "@/components/site-header";
 import { UpgradeForm } from "@/components/upgrade-form";
 import {
   assignRetellNumber,
+  disconnectCalcom,
   releaseRetellNumber,
   sendTrialLifecycleTest,
   updateCalcomConfig,
